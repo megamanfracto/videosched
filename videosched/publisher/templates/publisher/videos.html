@@ -1,0 +1,43 @@
+{% extends "publisher/base.html" %}
+{% block title %}Videos{% endblock %}
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Videos</h1>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <form method="post" enctype="multipart/form-data" class="panel">
+      {% csrf_token %}
+      <h2 class="h5 mb-3">Upload a video</h2>
+      <p class="text-body-secondary small">Make it in any video tool, then upload the finished file here.</p>
+      {% include "publisher/_fields.html" %}
+      <button class="btn btn-accent" type="submit">Upload</button>
+    </form>
+  </div>
+  <div class="col-lg-8">
+    {% for video in videos %}
+    <section class="panel mb-3">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <div>
+          <div class="fw-semibold">{{ video.original_name|default:video.r2_key }}</div>
+          <div class="text-body-secondary small">{% if video.size_bytes %}{{ video.size_bytes|filesizeformat }}, {% endif %}added {{ video.created_at|date:"j M Y, H:i" }}</div>
+        </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-sm btn-accent" href="{% url 'post_create' %}?video={{ video.pk }}">Schedule</a>
+          <form method="post" action="{% url 'video_delete' video.pk %}" class="m-0" onsubmit="return confirm('Delete this video?')">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit" {% if video.in_use %}title="Used by a scheduled post"{% endif %}>Delete</button>
+          </form>
+        </div>
+      </div>
+      {% if video.url %}
+      <details class="mt-2">
+        <summary>Preview</summary>
+        <video class="w-100 mt-2" style="max-height:320px;background:#000;border-radius:8px" controls preload="none" src="{{ video.url }}"></video>
+      </details>
+      {% endif %}
+    </section>
+    {% empty %}
+    <div class="panel text-body-secondary">No videos yet. Upload your first one on the left.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
