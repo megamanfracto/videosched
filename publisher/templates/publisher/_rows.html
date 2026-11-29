@@ -1,0 +1,41 @@
+{% for post in posts %}
+<tr data-status="{{ post.status }}" data-publish-ms="{{ post.publish_ms }}" data-title="{{ post.title }}" data-when="{{ post.publish_at|date:'D j M, H:i' }}">
+  <td>
+    <div class="fw-semibold">{{ post.title }}</div>
+    <div class="text-body-secondary small">{{ post.video }}</div>
+  </td>
+  <td class="text-nowrap">{{ post.publish_at|date:"D j M Y, H:i" }}</td>
+  <td class="countdown text-nowrap">–</td>
+  <td>
+    <span class="pill st-{{ post.status }}">{{ post.get_status_display }}{% if post.status == "uploading" %} {{ post.progress }}%{% endif %}</span>
+    {% if post.status == "uploading" %}
+      <div class="progress mt-2" style="height:4px" role="progressbar" aria-label="Upload progress" aria-valuenow="{{ post.progress }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width:{{ post.progress }}%"></div>
+      </div>
+    {% endif %}
+  </td>
+  <td>
+    {% if post.youtube_url %}
+      <a href="{{ post.youtube_url }}" target="_blank" rel="noopener">Watch on YouTube</a>
+      {% if post.youtube_privacy %}<div class="small text-body-secondary">Visibility on YouTube: {{ post.youtube_privacy }}</div>{% endif %}
+    {% else %}–{% endif %}
+  </td>
+  <td class="small text-body-secondary">{% if post.last_error %}{{ post.last_error|truncatechars:180 }}{% endif %}</td>
+  <td class="text-nowrap pe-3">
+    {% if post.status == "pending" %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'post_edit' post.pk %}">Edit</a>
+    {% elif post.status == "failed" %}
+      <form method="post" action="{% url 'post_retry' post.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-accent" type="submit">Retry</button></form>
+    {% endif %}
+    {% if post.status != "uploading" %}
+      <form method="post" action="{% url 'post_delete' post.pk %}" class="d-inline" onsubmit="return confirm('Remove this post?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">{% if post.status == "pending" %}Cancel{% else %}Remove{% endif %}</button></form>
+    {% endif %}
+  </td>
+</tr>
+{% empty %}
+<tr>
+  <td colspan="7" class="text-center py-5 text-body-secondary">
+    No videos scheduled yet. <a href="{% url 'post_create' %}">Schedule one</a>
+  </td>
+</tr>
+{% endfor %}

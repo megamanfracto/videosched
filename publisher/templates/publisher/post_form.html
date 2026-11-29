@@ -1,0 +1,39 @@
+{% extends "publisher/base.html" %}
+{% block title %}{% if editing %}Edit post{% else %}Schedule a video{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h1 class="h3 fw-bold mb-4">{% if editing %}Edit scheduled post{% else %}Schedule a video{% endif %}</h1>
+    {% if not form.fields.video.queryset.exists %}
+      <div class="alert alert-info">You have no videos yet. <a href="{% url 'videos' %}">Upload one first</a>.</div>
+    {% endif %}
+    <form method="post" class="panel">
+      {% csrf_token %}
+      {% include "publisher/_fields.html" %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-accent" type="submit">{% if editing %}Save changes{% else %}Schedule video{% endif %}</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{{ product_data|json_script:"product-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+// Choosing a product copies its title, description and tags into any field that is still empty.
+(function () {
+  const data = JSON.parse(document.getElementById("product-data").textContent);
+  const select = document.getElementById("id_product");
+  if (!select) return;
+  select.addEventListener("change", () => {
+    const p = data[select.value];
+    if (!p) return;
+    for (const name of ["title", "description", "tags"]) {
+      const el = document.getElementById("id_" + name);
+      if (el && !el.value.trim()) el.value = p[name];
+    }
+  });
+})();
+</script>
+{% endblock %}

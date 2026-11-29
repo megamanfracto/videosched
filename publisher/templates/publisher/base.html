@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Video Scheduler{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script>document.documentElement.dataset.bsTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';</script>
+  <style>
+    :root {
+      --accent: #2d5bff;
+      --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --bs-link-color: #2d5bff;
+    }
+    [data-bs-theme=light] { --bs-body-bg: #f6f7f9; --bs-body-color: #16213a; --panel: #ffffff; --line: #e3e7ee; }
+    [data-bs-theme=dark]  { --bs-body-bg: #0e1524; --bs-body-color: #e7ecf6; --panel: #151e31; --line: #26324a;
+                            --accent: #8aa3ff; --bs-link-color: #8aa3ff; }
+    body { min-height: 100vh; }
+    .appbar { border-bottom: 1px solid var(--line); background: var(--panel); }
+    .brand { font-weight: 800; letter-spacing: -.01em; color: inherit; text-decoration: none; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; }
+    .panel.p-0 { padding: 0; overflow-x: auto; }
+    .btn-accent { --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent); --bs-btn-color: #fff;
+                  --bs-btn-hover-bg: #1f46d6; --bs-btn-hover-border-color: #1f46d6; --bs-btn-hover-color: #fff;
+                  --bs-btn-active-bg: #1a3cb8; --bs-btn-active-border-color: #1a3cb8; --bs-btn-active-color: #fff; }
+    [data-bs-theme=dark] .btn-accent { --bs-btn-color: #0e1524; --bs-btn-hover-color: #fff; }
+
+    /* The countdown is the one loud element on the page. */
+    .nextup-count { font-size: clamp(2.25rem, 7vw, 4.25rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05;
+                    font-variant-numeric: tabular-nums; color: var(--accent); }
+    .nextup-sub { margin-top: .5rem; color: var(--bs-secondary-color); }
+
+    .pill { display: inline-flex; align-items: center; padding: .2rem .65rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; }
+    .st-pending   { background: rgba(102,114,138,.16); color: #4a566e; }
+    .st-uploading { background: rgba(217,142,4,.18);  color: #94610a; }
+    .st-success   { background: rgba(25,149,106,.16); color: #0d7551; }
+    .st-failed    { background: rgba(209,63,75,.15);  color: #b02a37; }
+    [data-bs-theme=dark] .st-pending   { color: #b3bdd1; }
+    [data-bs-theme=dark] .st-uploading { color: #f2bd55; }
+    [data-bs-theme=dark] .st-success   { color: #55d6a6; }
+    [data-bs-theme=dark] .st-failed    { color: #ff9099; }
+    .table { --bs-table-bg: transparent; --bs-table-border-color: var(--line); }
+    .table th { font-weight: 600; color: var(--bs-secondary-color); white-space: nowrap; }
+    .countdown { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .auth-card input { display: block; width: 100%; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: 8px;
+                       background: var(--bs-body-bg); color: var(--bs-body-color); }
+    .auth-card input:focus-visible, .btn:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <div class="container d-flex align-items-center justify-content-between py-3">
+      <a class="brand fs-5" href="{% url 'dashboard' %}">Video Scheduler</a>
+      {% if user.is_authenticated %}
+      <nav class="d-none d-md-flex gap-3" aria-label="Main">
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'products' %}">Products</a>
+        <a href="{% url 'videos' %}">Videos</a>
+        <a href="{% url 'post_create' %}">Schedule</a>
+      </nav>
+      <form method="post" action="{% url 'logout' %}" class="d-flex align-items-center gap-3 m-0">
+        {% csrf_token %}
+        <span class="text-body-secondary small">{{ user.get_username }}</span>
+        <button class="btn btn-sm btn-outline-secondary" type="submit">Log out</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container py-4 py-md-5">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" role="alert">{{ message }}</div>
+    {% endfor %}
+    {% if user.is_authenticated %}
+    <nav class="d-md-none d-flex flex-wrap gap-3 mb-4" aria-label="Main">
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'products' %}">Products</a>
+      <a href="{% url 'videos' %}">Videos</a>
+      <a href="{% url 'post_create' %}">Schedule</a>
+    </nav>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
